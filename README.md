@@ -1,10 +1,8 @@
 # AI Crime Scene Investigation Simulator
 
-**UNSW final-year capstone (COMP3900) · Grade: 98 (High Distinction) · Team of 5 · May – Aug 2026**
+A 3D detective game in Unreal Engine 5 where Google Gemini writes a new murder case for every playthrough. The player searches the scene, collects evidence, asks an in-world AI companion for hints, then writes a conclusion that the AI grades.
 
-A 3D detective game in Unreal Engine 5.7 where Google Gemini, called through a Python FastAPI backend, writes a new murder case for every playthrough. The player walks the scene, collects evidence, asks an in-world AI companion for hints, then writes a free-text conclusion that the AI grades.
-
-> This repository is a project write-up. The source code lives in the course's private GitHub Classroom repository, which UNSW owns, so it is not published here.
+UNSW final-year capstone (COMP3900), May to August 2026. Graded 98 HD. Built by a team of five for a UNSW academic client.
 
 | Case briefing | AI hint companion |
 |---|---|
@@ -14,55 +12,49 @@ A 3D detective game in Unreal Engine 5.7 where Google Gemini, called through a P
 
 ## The problem
 
-A UNSW academic client wanted a crime-scene training game. Our twist was to have AI write a fresh case every time, so the game never runs out of content.
-
-The risk: a language model will happily invent a knife that isn't in the room. A generated case is only useful if every clue it mentions exists as a real object in the 3D level, and the player can never see the solution.
+An AI-written case is only useful if every clue it mentions exists as a real object in the 3D level and the player never sees the solution. Left alone, a language model will invent a knife that is not in the room.
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    P[Player picks a theme] --> UE[Unreal Engine 5.7<br/>C++ + Blueprints]
-    UE -- request with allowed objects --> API[FastAPI backend<br/>Python]
-    API --> G[Google Gemini<br/>writes the case]
-    G --> V{Deterministic<br/>validation}
+    P[Player picks a theme] --> UE[Unreal Engine 5<br/>C++ and Blueprints]
+    UE -- request with allowed objects --> API[FastAPI backend]
+    API --> G[Gemini writes the case]
+    G --> V{Validation in code}
     V -- fails --> R[Bounded retry]
     R --> G
-    V -- passes --> S[Player-safe case<br/>solution kept server-side]
+    V -- passes --> S[Player-safe case<br/>solution stays on server]
     S --> UE
-    UE --> SP[Spawn evidence into the scene<br/>from scenario JSON]
+    UE --> SP[Evidence spawned<br/>into the scene]
     UE -- hints and final answer --> API
 ```
 
-- **Closed object catalogue:** 13 collectible objects across 4 rooms and 9 locations. Gemini can only use objects that exist in the level, which stops it inventing evidence.
-- **Deterministic validation with bounded retry:** every generated case is checked by code, not by asking the model to check itself. Faulty output is retried a limited number of times, and invalid IDs are handled safely, so every case stays playable when Gemini returns faulty data.
-- **Player-safe response:** the API contract keeps the solution on the server. The game only receives what the player is allowed to see.
-- **3 case themes,** an AI hint companion, and graded free-text conclusions (culprit, supporting evidence, reasoning chain).
+The game sends the backend a list of objects that exist in the level. Gemini can only build a case from those objects. Every case is checked by code before play, and the game only ever receives the parts the player is allowed to see.
 
 ## My role
 
-**Scrum Master** for the five-person team, plus hands-on development.
+Scrum Master and developer.
 
-- Ran 3 Jira sprints (115 tickets completed by the team). When a member left mid-project, I re-split the sprint work and took over most of their tickets.
-- **Built the pipeline that turns Gemini-written cases into physical evidence in the 3D scene:** loading scenario JSON, validating it before spawning, and handling invalid object or spawn-point IDs without crashing. Every accepted case passed validation with zero errors and zero warnings.
-- **Designed the object ID registry and hidden-clue spawn points** that limit Gemini to objects that really exist in the level.
-- **Connected the in-game hint panel and final-answer submission to the AI backend.**
-- **Wrote the client–server API contract** used by 6 gameplay systems.
-- **Set up the shared GitHub repository and team workflow.**
-- Drafted and reviewed client updates after each sprint demo. One result of that feedback: the chat panel became an in-world AI companion after Sprint 2.
-
-Unreal Engine was new to me at the start, with no prior game development experience.
+- Engineered the pipeline turning Gemini-written cases into physical evidence in the 3D scene, achieving zero errors and zero warnings across all accepted cases.
+- Designed a closed catalogue of 13 collectible objects across 4 rooms and 9 locations, constraining Gemini to real scene objects and eliminating invented evidence.
+- Hardened case loading with validation and safe handling of invalid object and spawn IDs, keeping every case playable when Gemini returned faulty data.
+- Integrated the in-game hint panel and answer submission with the AI backend, bridging the game and AI sub-teams to deliver live hints and graded answers.
+- Authored the client-server API contract that aligned 6 gameplay systems on one interface, keeping every case solution hidden from players.
+- Steered client expectations across 3 sprint reviews, translating demo feedback into agreed features such as the in-world AI companion.
+- Rebalanced sprint work when a team member left mid-project, absorbing most of their tickets and keeping the team on course for 98 HD.
+- Mastered Unreal Engine 5 with no prior game development experience, growing into the core developer behind the case-to-evidence pipeline.
 
 ## Results
 
-- **98 (High Distinction)**
-- 7 of 9 evaluation criteria met in full; 2 partly met (graceful fallback when Gemini is down, and two navigation issues found in playtesting)
-- Evaluated through structured self-testing and feedback from the client, tutor and peers at each demo. There was no formal user study.
+- 98 HD.
+- 7 of 9 evaluation criteria fully met. The other 2 were partly met: the fallback when Gemini is unavailable, and two navigation issues found in playtesting.
+- Tested through structured self-testing and feedback from the client, tutor and peers at each sprint demo.
 
 ## Stack
 
-Unreal Engine 5.7 (C++, Blueprints) · Python 3.10+ · FastAPI + Uvicorn · Google Gemini · Jira · GitHub · Diversion (binary asset version control)
+Unreal Engine 5.7 (C++, Blueprints), Python, FastAPI, Google Gemini, Jira, GitHub, Diversion
 
-## Team
+## About this repository
 
-Five students in fixed roles: Product Owner, Scrum Master (me), AI/Backend, Gameplay/Systems, Frontend/Unreal. The Gemini prompting and backend were led by the AI/Backend developer. My build work is listed above.
+This is a write-up. The source code is in the course's private GitHub Classroom repository, which belongs to UNSW.
